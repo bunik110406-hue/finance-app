@@ -106,22 +106,30 @@ module.exports = async (req, res) => {
       }],
     });
 
-    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const models = [
+      'gemini-3.5-flash-lite',
+      'gemini-helium',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-flash-latest',
+      'gemini-2.5-flash-lite',
+    ];
     let data = null;
     let usedModel = '';
-    let lastStatus = 0;
-    let lastCode = '';
+    const errors = [];
 
     for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const upstream = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents,
           generationConfig: {
-            temperature: 0.2,
             responseMimeType: 'application/json',
           },
         }),
@@ -133,16 +141,15 @@ module.exports = async (req, res) => {
         break;
       }
 
-      lastStatus = upstream.status;
       const errJson = await upstream.json().catch(() => null);
-      lastCode = String(errJson?.error?.status || errJson?.error?.message || '').slice(0, 120);
-      console.error('Gemini API error:', model, upstream.status, lastCode);
-      // Invalid API key won't succeed on other models
-      if (upstream.status === 400 && /API_KEY/i.test(lastCode)) break;
+      const errCode = String(errJson?.error?.status || errJson?.error?.message || '').slice(0, 120);
+      errors.push(`${model}:${upstream.status}:${errCode}`);
+      console.error('Gemini API error:', model, upstream.status, errCode);
+      if (upstream.status === 400 && /API_KEY/i.test(errCode)) break;
     }
 
     if (!data) {
-      res.status(200).json({ fallback: true, reason: 'upstream_error', status: lastStatus, detail: lastCode });
+      res.status(200).json({ fallback: true, reason: 'upstream_error', errors: errors.slice(0, 4) });
       return;
     }
 
