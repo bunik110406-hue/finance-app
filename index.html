@@ -335,21 +335,86 @@
     .card-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
     .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
-    /* Hero */
-    .hero-val {
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.08;
-      margin-top: 3px;
+    /* Hero — Bank Style */
+    .hero-bank {
+      text-align: center;
+      padding: 4px 0 2px;
     }
-    .hero-right { text-align: right; }
+    .hero-val {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
+      margin-top: 4px;
+    }
+    .hero-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero-meta strong { color: var(--fg); font-weight: 700; }
     .hero-badge {
       display: inline-block;
-      margin-top: 3px;
       font-size: 12px;
       font-weight: 700;
       color: var(--success);
+    }
+    .bank-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .bank-btn-exp {
+      background: var(--error-soft);
+      color: var(--error);
+      border: 1px solid rgba(255, 92, 114, 0.3);
+      padding: 13px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .bank-btn-inc {
+      background: var(--primary-grad);
+      color: var(--primary-fg);
+      padding: 13px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 212, 160, 0.28);
+    }
+    .act-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .act-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .act-stat-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .seg-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--secondary);
     }
 
     /* Food daily hint banner */
@@ -913,8 +978,6 @@
         <p id="header-sub" class="subtitle"></p>
       </div>
       <div class="header-actions">
-        <button id="open-exp-btn" type="button" class="btn-secondary">− Трата</button>
-        <button id="open-inc-btn" type="button" class="btn-primary">+ Доход</button>
         <button id="open-settings-btn" type="button" class="btn-icon" aria-label="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -923,45 +986,36 @@
 
     <div id="month-strip" class="months"></div>
 
-    <!-- TAB 1: BUDGET -->
+    <!-- TAB 1: BUDGET (Bank-style Hero on top, details below on scroll) -->
     <main id="view-budget" class="tabs-view">
       <section class="card hero-card">
-        <div class="card-head">
-          <div>
-            <div class="kpi-label"><span id="t-free-for">Свободно себе</span> (<span id="hero-month-name"></span>)</div>
-            <div id="hero-free" class="hero-val mono">0 €</div>
-          </div>
-          <div class="hero-right">
-            <div id="t-total-inc" class="kpi-label">Весь доход</div>
-            <div id="hero-income" class="kpi-val mono">0 €</div>
-            <div id="hero-extra-badge" class="hero-badge hidden"></div>
+        <div class="hero-bank">
+          <div class="kpi-label"><span id="t-free-for">Осталось сейчас</span> · <span id="hero-month-name"></span></div>
+          <div id="hero-free" class="hero-val mono">0 €</div>
+          <div class="hero-meta mono">
+            <span><span id="t-total-inc">Доход</span> <strong id="hero-income">0 €</strong></span>
+            <span>·</span>
+            <span><span id="t-spent-lbl">Потрачено</span> <strong id="kpi-spent-month">0 €</strong></span>
+            <span id="hero-extra-badge" class="hero-badge hidden"></span>
           </div>
         </div>
 
-        <div id="alloc-bar" class="bar-track"></div>
-        <div id="alloc-legend" class="legend"></div>
+        <div class="bank-actions">
+          <button id="open-exp-btn" type="button" class="bank-btn-exp">− Трата</button>
+          <button id="open-inc-btn" type="button" class="bank-btn-inc">+ Доход</button>
+        </div>
 
-        <div id="overview-food-hint" class="food-hint info">
+        <div id="alloc-wrap" style="display:flex;flex-direction:column;gap:8px">
+          <div id="alloc-bar" class="bar-track"></div>
+          <div id="alloc-legend" class="legend"></div>
+        </div>
+
+        <div id="overview-food-hint" class="food-hint info hidden">
           <div style="min-width:0">
             <div id="ofh-title" class="food-hint-title"></div>
             <div id="ofh-sub" class="food-hint-sub"></div>
           </div>
           <div id="ofh-val" class="food-hint-val mono">—</div>
-        </div>
-
-        <div class="kpi-grid">
-          <div>
-            <div class="kpi-label"><span id="kpi-food-lbl">Еда</span> / <span id="t-day-unit">день</span></div>
-            <div id="kpi-food-day" class="kpi-val mono">0 €</div>
-          </div>
-          <div>
-            <div class="kpi-label" id="kpi-save-lbl">Копилка</div>
-            <div id="kpi-savings-total" class="kpi-val mono text-ok">0 €</div>
-          </div>
-          <div class="text-right">
-            <div id="t-spent-lbl" class="kpi-label">Потрачено</div>
-            <div id="kpi-spent-month" class="kpi-val mono">0 €</div>
-          </div>
         </div>
       </section>
 
@@ -1026,8 +1080,8 @@
         </div>
       </section>
 
-      <!-- Goal / Debt Card -->
-      <section id="debt-card" class="card">
+      <!-- Goal / Debt Card (shown only when configured) -->
+      <section id="debt-card" class="card hidden">
         <div class="card-head">
           <div>
             <h2 class="card-title"><span id="debt-card-lbl">Долг</span> — <span id="debt-goal-lbl" class="nowrap">0 €</span></h2>
@@ -1036,147 +1090,81 @@
           <button id="pay-debt-btn" type="button" class="btn-secondary"></button>
         </div>
 
-        <div id="debt-details-wrap">
-          <div>
-            <div class="slider-row mono" style="margin-bottom:6px">
-              <span class="muted"><span id="t-debt-paid"></span> <strong id="debt-paid-lbl" style="color:var(--fg)">0 €</strong></span>
-              <span><span id="t-debt-left"></span> <strong id="debt-left-lbl">0 €</strong></span>
-            </div>
-            <div class="bar-track">
-              <div id="debt-prog-bar" class="bar-seg" style="width:0%;background:var(--c-save)"></div>
-            </div>
+        <div>
+          <div class="slider-row mono" style="margin-bottom:6px">
+            <span class="muted"><span id="t-debt-paid"></span> <strong id="debt-paid-lbl" style="color:var(--fg)">0 €</strong></span>
+            <span><span id="t-debt-left"></span> <strong id="debt-left-lbl">0 €</strong></span>
           </div>
+          <div class="bar-track">
+            <div id="debt-prog-bar" class="bar-seg" style="width:0%;background:var(--c-save)"></div>
+          </div>
+        </div>
 
-          <div style="margin-top:12px">
-            <div class="deadline-row">
-              <span id="t-debt-forecast" class="kpi-label"></span>
-              <select id="debt-deadline-inline" class="deadline-select-inline"></select>
-            </div>
-            <div id="debt-timeline" class="timeline"></div>
+        <div>
+          <div class="deadline-row">
+            <span id="t-debt-forecast" class="kpi-label"></span>
+            <select id="debt-deadline-inline" class="deadline-select-inline"></select>
           </div>
+          <div id="debt-timeline" class="timeline"></div>
         </div>
       </section>
     </main>
 
-    <!-- TAB 2: ACTIVITY (Expenses + Incomes + Charts) -->
+    <!-- TAB 2: SIMPLIFIED ACTIVITY (Compact Summary + Chart + Unified Bank Feed) -->
     <main id="view-activity" class="tabs-view hidden">
-      <div class="seg-control">
-        <button type="button" data-sub="expenses" class="seg-btn active" id="sub-btn-expenses">Траты</button>
-        <button type="button" data-sub="income" class="seg-btn" id="sub-btn-income">Доходы</button>
-        <button type="button" data-sub="charts" class="seg-btn" id="sub-btn-charts">Графики</button>
-      </div>
-
-      <!-- SUB: EXPENSES -->
-      <div id="sub-expenses" class="tabs-view">
-        <div id="exp-food-hint" class="food-hint info">
-          <div style="min-width:0">
-            <div id="efh-title" class="food-hint-title"></div>
-            <div id="efh-sub" class="food-hint-sub"></div>
+      <section class="card">
+        <div class="act-summary">
+          <div class="act-stat">
+            <div id="t-act-spent" class="kpi-label">Потрачено</div>
+            <div id="act-spent-val" class="act-stat-val mono">0 €</div>
           </div>
-          <div id="efh-val" class="food-hint-val mono">—</div>
+          <div class="act-stat">
+            <div id="t-act-inc" class="kpi-label">Доп. доходы</div>
+            <div id="act-inc-val" class="act-stat-val mono text-ok">+0 €</div>
+          </div>
         </div>
 
-        <section class="card">
-          <div class="card-head" style="align-items:center">
-            <div>
-              <h2 class="card-title"><span id="t-exp-budget"></span> (<span id="exp-month-name"></span>)</h2>
-              <p id="t-exp-left-sub" class="card-sub"></p>
+        <div id="act-chart-section" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="seg-2" style="flex:1">
+              <button type="button" data-cmode="cats" class="seg-btn active" id="cmode-cats"></button>
+              <button type="button" data-cmode="daily" class="seg-btn" id="cmode-daily"></button>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0">
-              <button id="exp-add-cat-btn" type="button" class="btn-secondary"></button>
-              <button id="exp-add-inline" type="button" class="btn-primary"></button>
-            </div>
+            <button id="exp-add-cat-btn" type="button" class="btn-chip nowrap"></button>
           </div>
-          <div id="exp-cat-bars" style="display:flex;flex-direction:column;gap:12px"></div>
-        </section>
 
-        <section class="card">
-          <div class="card-head" style="align-items:center">
-            <div>
-              <h3 id="t-exp-hist" class="card-title"></h3>
-              <p id="t-tap-edit-1" class="card-sub"></p>
-            </div>
+          <div id="chart-cats-wrap">
+            <div id="chart-cats"></div>
           </div>
-          <div id="exp-filter-bar" class="filter-pill-bar hidden">
-            <span id="exp-filter-lbl"></span>
-            <button id="exp-filter-clear" type="button" class="link-btn"></button>
+          <div id="chart-daily-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px">
+            <div id="daily-chart-sub" class="kpi-label"></div>
+            <div id="daily-chart-readout" class="chart-readout hidden"></div>
+            <div id="chart-daily" class="chart-svg-wrap"></div>
           </div>
-          <div id="exp-list" class="list"></div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <!-- SUB: INCOME -->
-      <div id="sub-income" class="tabs-view hidden">
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h2 id="t-inc-title" class="card-title"></h2>
-              <p id="t-inc-sub" class="card-sub"></p>
-            </div>
-            <button id="inc-add-inline" type="button" class="btn-primary"></button>
+      <section class="card">
+        <div class="card-head" style="align-items:center">
+          <div>
+            <h3 id="t-exp-hist" class="card-title">История</h3>
+            <p id="t-tap-edit-1" class="card-sub"></p>
           </div>
-          <div class="kpi-grid">
-            <div>
-              <div id="t-inc-month" class="kpi-label"></div>
-              <div id="inc-stat-month" class="kpi-val mono text-ok">0 €</div>
-            </div>
-            <div>
-              <div class="kpi-label"><span id="t-inc-to"></span> <span id="inc-stat-debt-lbl"></span></div>
-              <div id="inc-stat-debt" class="kpi-val mono">0 €</div>
-            </div>
-            <div class="text-right">
-              <div id="t-inc-all" class="kpi-label"></div>
-              <div id="inc-stat-all" class="kpi-val mono">0 €</div>
-            </div>
-          </div>
-        </section>
+        </div>
 
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h3 id="t-inc-list" class="card-title"></h3>
-              <p id="t-tap-edit-2" class="card-sub"></p>
-            </div>
-          </div>
-          <div id="inc-list" class="list"></div>
-        </section>
+        <div class="seg-control">
+          <button type="button" data-txf="all" class="seg-btn active" id="txf-all"></button>
+          <button type="button" data-txf="exp" class="seg-btn" id="txf-exp"></button>
+          <button type="button" data-txf="inc" class="seg-btn" id="txf-inc"></button>
+        </div>
 
-        <section class="card">
-          <div class="card-head">
-            <div>
-              <h3 class="card-title"><span id="t-dp-title"></span>: <span id="dp-card-lbl"></span></h3>
-              <p id="t-tap-edit-3" class="card-sub"></p>
-            </div>
-            <button id="debt-pay-inline" type="button" class="btn-chip"></button>
-          </div>
-          <div id="debt-payments-list" class="list"></div>
-        </section>
-      </div>
+        <div id="exp-filter-bar" class="filter-pill-bar hidden">
+          <span id="exp-filter-lbl"></span>
+          <button id="exp-filter-clear" type="button" class="link-btn"></button>
+        </div>
 
-      <!-- SUB: CHARTS -->
-      <div id="sub-charts" class="tabs-view hidden">
-        <section class="card">
-          <div class="card-head" style="align-items:center">
-            <div>
-              <h3 id="t-chart-daily" class="card-title"></h3>
-              <p id="daily-chart-sub" class="card-sub"></p>
-            </div>
-            <span id="daily-chart-total" class="kpi-label mono nowrap" style="font-weight:700">0 €</span>
-          </div>
-          <div id="daily-chart-readout" class="chart-readout hidden"></div>
-          <div id="chart-daily" class="chart-svg-wrap"></div>
-        </section>
-
-        <section class="card">
-          <div class="card-head" style="align-items:center">
-            <div>
-              <h3 id="t-chart-cats" class="card-title"></h3>
-              <p id="t-chart-cats-sub" class="card-sub"></p>
-            </div>
-          </div>
-          <div id="chart-cats"></div>
-        </section>
-      </div>
+        <div id="tx-list" class="list"></div>
+      </section>
     </main>
 
     <!-- COMPACT SETTINGS VIEW (via header ⚙️) -->
@@ -1727,6 +1715,10 @@
         wStart: 'Начать',
         ownerTitle: 'Связь с владельцем',
         ownerBtn: 'Написать',
+        availNow: 'Осталось сейчас',
+        filterAll: 'Все',
+        txEmpty: 'Операций за {m} пока нет.',
+        actIncLbl: 'Поступления',
         defLabels: { food: 'Еда', debt: 'Долг', save: 'Копилка', free: 'Личное / мелочи' },
         catPresets: ['Транспорт', 'Кафе', 'Подписки', 'Одежда', 'Здоровье', 'Развлечения'],
         mShort: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
@@ -1950,6 +1942,10 @@
         wStart: 'Почати',
         ownerTitle: 'Звʼязок із власником',
         ownerBtn: 'Написати',
+        availNow: 'Залишилось зараз',
+        filterAll: 'Усі',
+        txEmpty: 'Операцій за {m} поки немає.',
+        actIncLbl: 'Надходження',
         defLabels: { food: 'Їжа', debt: 'Борг', save: 'Скарбничка', free: 'Особисте / дрібниці' },
         catPresets: ['Транспорт', 'Кафе', 'Підписки', 'Одяг', 'Здоровʼя', 'Розваги'],
         mShort: ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'],
@@ -2173,6 +2169,10 @@
         wStart: 'Get started',
         ownerTitle: 'Contact owner',
         ownerBtn: 'Message',
+        availNow: 'Available now',
+        filterAll: 'All',
+        txEmpty: 'No transactions in {m} yet.',
+        actIncLbl: 'Income',
         defLabels: { food: 'Food', debt: 'Debt / Goal', save: 'Savings', free: 'Personal' },
         catPresets: ['Transport', 'Cafe', 'Subscriptions', 'Clothes', 'Health', 'Fun'],
         mShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -2396,6 +2396,10 @@
         wStart: 'Loslegen',
         ownerTitle: 'Kontakt zum Inhaber',
         ownerBtn: 'Schreiben',
+        availNow: 'Jetzt verfügbar',
+        filterAll: 'Alle',
+        txEmpty: 'Noch keine Buchungen im {m}.',
+        actIncLbl: 'Einnahmen',
         defLabels: { food: 'Essen', debt: 'Schulden', save: 'Sparen', free: 'Privat' },
         catPresets: ['Transport', 'Café', 'Abos', 'Kleidung', 'Gesundheit', 'Freizeit'],
         mShort: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
@@ -2665,6 +2669,8 @@
     let editingPresetColor = COLORS[4];
     let selectedChartDay = null;
     let expFilterCat = null;
+    let chartMode = 'cats';
+    let txFilter = 'all';
     let toastTimer = null;
     let activeUndoFn = null;
     let prevNav = state.nav;
@@ -2838,6 +2844,24 @@
       }).reduce((a, e) => a + parseNum(e.amount, 0), 0));
     }
 
+    function calcMonthBalance(mId) {
+      const s = state.settings;
+      const plan = getPlan(mId);
+      const fixedItems = fixedItemsFor(mId);
+      const fixedSum = round2(fixedItems.reduce((a, i) => a + parseNum(i.amount, 0), 0));
+      const extraBud = round2(extraBudgetFor(mId));
+      const totalIncome = round2(s.salary + extraBud);
+      const spentAll = expensesFor(mId);
+      const spentFood = expensesFor(mId, 'food');
+      const spentFixed = expensesFor(mId, 'fixed');
+      const spentOther = Math.max(0, round2(spentAll - spentFood - spentFixed));
+      const foodOver = Math.max(0, round2(spentFood - plan.food));
+      const fixedOver = Math.max(0, round2(spentFixed - fixedSum));
+      const plannedFree = round2(totalIncome - fixedSum - plan.food - plan.debt - plan.save);
+      const available = round2(plannedFree - spentOther - foodOver - fixedOver);
+      return { fixedItems, fixedSum, extraBud, totalIncome, spentAll, plannedFree, available };
+    }
+
     function scopeLabel(scope) {
       if (scope === 'all') return tr('scopeAll');
       if (isMonthId(scope)) {
@@ -2985,9 +3009,8 @@
       document.getElementById('open-inc-btn').textContent = tr('btnInc');
       document.getElementById('nav-lbl-budget').textContent = tr('navBudget');
       document.getElementById('nav-lbl-activity').textContent = tr('navActivity');
-      document.getElementById('t-free-for').textContent = tr('freeFor');
+      document.getElementById('t-free-for').textContent = tr('availNow');
       document.getElementById('t-total-inc').textContent = tr('totalInc');
-      document.getElementById('t-day-unit').textContent = tr('dayUnit');
       document.getElementById('t-spent-lbl').textContent = tr('spentLbl');
       document.getElementById('t-fixed-title').textContent = tr('fixedTitle');
       document.getElementById('add-fixed-quick-btn').textContent = tr('addFixed');
@@ -2999,30 +3022,17 @@
       document.getElementById('t-debt-left').textContent = tr('debtLeft');
       document.getElementById('t-debt-forecast').textContent = tr('debtForecast');
 
-      document.getElementById('sub-btn-expenses').textContent = tr('subExpenses');
-      document.getElementById('sub-btn-income').textContent = tr('subIncome');
-      document.getElementById('sub-btn-charts').textContent = tr('subCharts');
-      document.getElementById('t-exp-budget').textContent = tr('expBudget');
-      document.getElementById('t-exp-left-sub').textContent = tr('expLeftSub');
+      document.getElementById('t-act-spent').textContent = tr('spentLbl');
+      document.getElementById('t-act-inc').textContent = tr('actIncLbl');
+      document.getElementById('cmode-cats').textContent = tr('chartCats');
+      document.getElementById('cmode-daily').textContent = tr('chartDaily');
       document.getElementById('exp-add-cat-btn').textContent = tr('addCat');
-      document.getElementById('exp-add-inline').textContent = tr('addExpShort');
-      document.getElementById('t-exp-hist').textContent = tr('expHist');
+      document.getElementById('t-exp-hist').textContent = tr('navActivity');
       document.getElementById('t-tap-edit-1').textContent = tr('tapEdit');
-      document.getElementById('t-tap-edit-2').textContent = tr('tapEdit');
-      document.getElementById('t-tap-edit-3').textContent = tr('tapEdit');
+      document.getElementById('txf-all').textContent = tr('filterAll');
+      document.getElementById('txf-exp').textContent = tr('subExpenses');
+      document.getElementById('txf-inc').textContent = tr('subIncome');
       document.getElementById('exp-filter-clear').textContent = tr('showAll');
-      document.getElementById('t-inc-title').textContent = tr('incTitle');
-      document.getElementById('t-inc-sub').textContent = tr('incSub');
-      document.getElementById('inc-add-inline').textContent = tr('addIncShort');
-      document.getElementById('t-inc-month').textContent = tr('incMonth');
-      document.getElementById('t-inc-to').textContent = tr('incTo');
-      document.getElementById('t-inc-all').textContent = tr('incAll');
-      document.getElementById('t-inc-list').textContent = tr('incList');
-      document.getElementById('t-dp-title').textContent = tr('dpTitle');
-      document.getElementById('debt-pay-inline').textContent = tr('dpAdd');
-      document.getElementById('t-chart-daily').textContent = tr('chartDaily');
-      document.getElementById('t-chart-cats').textContent = tr('chartCats');
-      document.getElementById('t-chart-cats-sub').textContent = tr('chartCatsSub');
 
       document.getElementById('t-set-heading').textContent = tr('setHeading');
       document.getElementById('close-settings-btn').textContent = tr('backBtn');
@@ -3111,37 +3121,33 @@
       const m = curMonth();
       const s = state.settings;
       const plan = getPlan(m.id);
-      const fixedItems = fixedItemsFor(m.id);
-      const fixedSum = round2(fixedItems.reduce((a, i) => a + parseNum(i.amount, 0), 0));
-      const totalIncome = round2(s.salary + extraBudgetFor(m.id));
-      const free = round2(totalIncome - fixedSum - plan.food - plan.debt - plan.save);
+      const bal = calcMonthBalance(m.id);
 
       const freeEl = document.getElementById('hero-free');
-      freeEl.textContent = eur(free);
-      freeEl.className = `hero-val mono ${free < 0 ? 'text-err' : ''}`;
+      freeEl.textContent = eur(bal.available);
+      freeEl.className = `hero-val mono ${bal.available < 0 ? 'text-err' : ''}`;
 
       document.getElementById('lbl-food').textContent = eur(plan.food);
       document.getElementById('lbl-food-sub').textContent = `· ${eur(plan.food / m.days)}/${tr('dayShort')}`;
       document.getElementById('lbl-debt').textContent = eur(plan.debt);
       document.getElementById('lbl-save').textContent = eur(plan.save);
-      document.getElementById('kpi-food-day').textContent = eur(plan.food / m.days);
 
       setSliderFill(document.getElementById('sl-food'));
       setSliderFill(document.getElementById('sl-debt'));
       setSliderFill(document.getElementById('sl-save'));
 
-      // Update food hint text smoothly
-      applyFoodHint('overview-food-hint', 'ofh-title', 'ofh-sub', 'ofh-val', getFoodDailyHint(m, plan));
+      if (plan.food > 0) {
+        applyFoodHint('overview-food-hint', 'ofh-title', 'ofh-sub', 'ofh-val', getFoodDailyHint(m, plan));
+      }
 
-      // Update bar widths smoothly without touching legend height
       const barSegs = [
-        ...fixedItems.filter((i) => parseNum(i.amount, 0) > 0).map((i) => ({ val: parseNum(i.amount, 0), color: i.color || 'var(--c-gift)' })),
+        ...bal.fixedItems.filter((i) => parseNum(i.amount, 0) > 0).map((i) => ({ val: parseNum(i.amount, 0), color: i.color || 'var(--c-gift)' })),
         { val: plan.food, color: 'var(--c-food)' },
         { val: plan.debt, color: 'var(--c-debt)' },
         { val: plan.save, color: 'var(--c-save)' },
-        { val: Math.max(0, free), color: 'var(--c-free)' },
+        { val: Math.max(0, bal.available), color: 'var(--c-free)' },
       ].filter((x) => x.val > 0);
-      const barBase = Math.max(totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
+      const barBase = Math.max(bal.totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
       document.getElementById('alloc-bar').innerHTML = barSegs
         .map((x) => `<div class="bar-seg" style="width:${((x.val / barBase) * 100).toFixed(2)}%;background:${x.color}"></div>`).join('');
 
@@ -3155,8 +3161,8 @@
                 : tr('debtSliderPause')));
 
       const ob = document.getElementById('overbudget-alert');
-      if (free < 0) {
-        document.getElementById('overbudget-text').textContent = tr('overbudget', { v: eur(Math.abs(free)) });
+      if (bal.plannedFree < 0) {
+        document.getElementById('overbudget-text').textContent = tr('overbudget', { v: eur(Math.abs(bal.plannedFree)) });
         ob.classList.remove('hidden');
       } else {
         ob.classList.add('hidden');
@@ -3166,7 +3172,6 @@
     function renderCharts(m, mExps, expCats) {
       const t = todayInfo();
       const totalSpent = round2(mExps.reduce((a, e) => a + parseNum(e.amount, 0), 0));
-      document.getElementById('daily-chart-total').textContent = eur(totalSpent);
 
       const dailyWrap = document.getElementById('chart-daily');
       const readoutEl = document.getElementById('daily-chart-readout');
@@ -3300,7 +3305,7 @@
           el.addEventListener('click', () => {
             const k = el.dataset.sliceCat;
             expFilterCat = expFilterCat === k ? null : k;
-            state.activitySub = 'expenses';
+            if (expFilterCat) txFilter = 'exp';
             render();
           });
         });
@@ -3391,30 +3396,24 @@
         }
       });
 
-      const fixedItems = fixedItemsFor(m.id);
-      const fixedSum = round2(fixedItems.reduce((a, i) => a + parseNum(i.amount, 0), 0));
-      const extraBud = round2(extraBudgetFor(m.id));
-      const totalIncome = round2(s.salary + extraBud);
-      const free = round2(totalIncome - fixedSum - plan.food - plan.debt - plan.save);
+      const bal = calcMonthBalance(m.id);
+      const { fixedItems, fixedSum, extraBud, totalIncome, spentAll, plannedFree, available } = bal;
 
       // Dynamic labels
-      document.getElementById('kpi-food-lbl').textContent = lFood;
-      document.getElementById('kpi-save-lbl').textContent = lSave;
       document.getElementById('sl-food-lbl').textContent = lFood;
       document.getElementById('sl-debt-lbl').textContent = lDebt;
       document.getElementById('sl-save-lbl').textContent = lSave;
       document.getElementById('debt-card-lbl').textContent = lDebt;
-      document.getElementById('inc-stat-debt-lbl').textContent = lDebt.toLowerCase();
-      document.getElementById('dp-card-lbl').textContent = lDebt;
       document.getElementById('set-debt-lbl').textContent = tr('setDebtLbl', { l: lDebt, c: cur() });
 
       // TAB 1: BUDGET
       if (state.nav === 'budget') {
         document.getElementById('hero-month-name').textContent = `${m.name} ${m.year}`;
         const freeEl = document.getElementById('hero-free');
-        freeEl.textContent = eur(free);
-        freeEl.className = `hero-val mono ${free < 0 ? 'text-err' : ''}`;
+        freeEl.textContent = eur(available);
+        freeEl.className = `hero-val mono ${available < 0 ? 'text-err' : ''}`;
         document.getElementById('hero-income').textContent = eur(totalIncome);
+        document.getElementById('kpi-spent-month').textContent = eur(spentAll);
 
         const extraBadge = document.getElementById('hero-extra-badge');
         if (extraBud > 0) {
@@ -3429,20 +3428,27 @@
           { label: lFood, val: plan.food, color: 'var(--c-food)' },
           { label: lDebt, val: plan.debt, color: 'var(--c-debt)' },
           { label: lSave, val: plan.save, color: 'var(--c-save)' },
-          { label: tr('selfLbl'), val: Math.max(0, free), color: 'var(--c-free)' },
+          { label: tr('selfLbl'), val: Math.max(0, available), color: 'var(--c-free)' },
         ].filter((x) => x.val > 0);
-        const barBase = Math.max(totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
-        document.getElementById('alloc-bar').innerHTML = barSegs
-          .map((x) => `<div class="bar-seg" style="width:${((x.val / barBase) * 100).toFixed(2)}%;background:${x.color}"></div>`).join('');
-        document.getElementById('alloc-legend').innerHTML = barSegs.length === 0
-          ? `<span class="kpi-label">${esc(tr('allocEmpty'))}</span>`
-          : barSegs.map((x) => `<span class="legend-item"><span class="dot" style="background:${x.color}"></span>${esc(x.label)} ${eur(x.val)}</span>`).join('');
+        const allocWrap = document.getElementById('alloc-wrap');
+        if (barSegs.length === 0) {
+          allocWrap.classList.add('hidden');
+        } else {
+          allocWrap.classList.remove('hidden');
+          const barBase = Math.max(totalIncome, barSegs.reduce((a, x) => a + x.val, 0), 1);
+          document.getElementById('alloc-bar').innerHTML = barSegs
+            .map((x) => `<div class="bar-seg" style="width:${((x.val / barBase) * 100).toFixed(2)}%;background:${x.color}"></div>`).join('');
+          document.getElementById('alloc-legend').innerHTML = barSegs
+            .map((x) => `<span class="legend-item"><span class="dot" style="background:${x.color}"></span>${esc(x.label)} ${eur(x.val)}</span>`).join('');
+        }
 
-        applyFoodHint('overview-food-hint', 'ofh-title', 'ofh-sub', 'ofh-val', getFoodDailyHint(m, plan));
-
-        document.getElementById('kpi-food-day').textContent = eur(plan.food / m.days);
-        document.getElementById('kpi-savings-total').textContent = eur(savingsPlannedTotal(visibleMonths));
-        document.getElementById('kpi-spent-month').textContent = eur(expensesFor(m.id));
+        const foodHintBox = document.getElementById('overview-food-hint');
+        if (plan.food > 0) {
+          foodHintBox.classList.remove('hidden');
+          applyFoodHint('overview-food-hint', 'ofh-title', 'ofh-sub', 'ofh-val', getFoodDailyHint(m, plan));
+        } else {
+          foodHintBox.classList.add('hidden');
+        }
 
         // Fixed chips
         document.getElementById('fixed-total').textContent = eur(fixedSum);
@@ -3477,16 +3483,10 @@
           prStrip.querySelectorAll('[data-apply-pr]').forEach((b) => {
             b.addEventListener('click', (ev) => {
               const editEl = ev.target.closest('[data-edit-pr]');
-              if (editEl) {
-                ev.stopPropagation();
-                openPresetModal(editEl.dataset.editPr);
-                return;
-              }
+              if (editEl) { ev.stopPropagation(); openPresetModal(editEl.dataset.editPr); return; }
               const pr = state.presets.find((x) => x.id === b.dataset.applyPr);
               if (!pr) return;
-              plan.food = pr.food;
-              plan.debt = pr.debt;
-              plan.save = pr.save;
+              plan.food = pr.food; plan.debt = pr.debt; plan.save = pr.save;
               saveState();
               render();
               showToast(tr('presetApplied', { n: pr.name }));
@@ -3522,15 +3522,12 @@
         const chipA = document.getElementById('chip-debt-a');
         const chipB = document.getElementById('chip-debt-b');
         if (s.debtTotal > 0 && remDebt > 0) {
-          chipA.classList.remove('hidden');
-          chipB.classList.remove('hidden');
-          chipA.dataset.n = String(nSplitA);
-          chipB.dataset.n = String(nSplitB);
+          chipA.classList.remove('hidden'); chipB.classList.remove('hidden');
+          chipA.dataset.n = String(nSplitA); chipB.dataset.n = String(nSplitB);
           chipA.textContent = `${nSplitA}× (${Math.ceil(remDebt / nSplitA)} ${cur()})`;
           chipB.textContent = `${nSplitB}× (${Math.ceil(remDebt / nSplitB)} ${cur()})`;
         } else {
-          chipA.classList.add('hidden');
-          chipB.classList.add('hidden');
+          chipA.classList.add('hidden'); chipB.classList.add('hidden');
         }
 
         document.getElementById('debt-slider-note').textContent = s.debtTotal === 0
@@ -3547,30 +3544,28 @@
         document.getElementById('lbl-save').textContent = eur(plan.save);
 
         const ob = document.getElementById('overbudget-alert');
-        if (free < 0) {
-          document.getElementById('overbudget-text').textContent = tr('overbudget', { v: eur(Math.abs(free)) });
+        if (plannedFree < 0) {
+          document.getElementById('overbudget-text').textContent = tr('overbudget', { v: eur(Math.abs(plannedFree)) });
           ob.classList.remove('hidden');
         } else {
           ob.classList.add('hidden');
         }
 
-        // Debt Card
+        // Debt Card (auto-hidden when unused)
         const paid = debtPaidTotal();
-        document.getElementById('debt-goal-lbl').textContent = eur(s.debtTotal);
-        const debtDetails = document.getElementById('debt-details-wrap');
-        document.getElementById('debt-deadline-inline').innerHTML = buildDeadlineOptions(deadlineId);
-        const stEl = document.getElementById('debt-status-text');
+        const debtCard = document.getElementById('debt-card');
         if (s.debtTotal <= 0 && paid <= 0) {
-          debtDetails.classList.add('hidden');
-          stEl.textContent = tr('debtEmptySub');
-          stEl.className = 'card-sub';
+          debtCard.classList.add('hidden');
         } else {
-          debtDetails.classList.remove('hidden');
+          debtCard.classList.remove('hidden');
+          document.getElementById('debt-goal-lbl').textContent = eur(s.debtTotal);
+          document.getElementById('debt-deadline-inline').innerHTML = buildDeadlineOptions(deadlineId);
           const dPct = s.debtTotal > 0 ? Math.min(100, (paid / s.debtTotal) * 100) : 100;
           document.getElementById('debt-paid-lbl').textContent = eur(paid);
           document.getElementById('debt-left-lbl').textContent = eur(remDebt);
           document.getElementById('debt-prog-bar').style.width = `${dPct.toFixed(1)}%`;
 
+          const stEl = document.getElementById('debt-status-text');
           if (remDebt === 0) {
             stEl.textContent = tr('debtDone');
             stEl.className = 'card-sub text-ok';
@@ -3600,128 +3595,126 @@
         }
       }
 
-      // TAB 2: ACTIVITY
+      // TAB 2: SIMPLIFIED UNIFIED ACTIVITY
       if (state.nav === 'activity') {
-        document.querySelectorAll('[data-sub]').forEach((b) => b.classList.toggle('active', b.dataset.sub === state.activitySub));
-        ['expenses', 'income', 'charts'].forEach((sub) => {
-          document.getElementById(`sub-${sub}`).classList.toggle('hidden', state.activitySub !== sub);
-        });
+        const mExpsAll = state.expenses.filter((e) => e.monthId === m.id);
+        const mIncsAll = state.incomes.filter((i) => i.monthId === m.id);
+        const mDpsAll = state.debtPayments.filter((p) => p.monthId === m.id);
 
-        const mExpsAll = state.expenses
-          .filter((e) => e.monthId === m.id)
-          .slice()
-          .sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || '') || b.id.localeCompare(a.id));
+        const monthIncTotal = round2(mIncsAll.reduce((a, i) => a + parseNum(i.amount, 0), 0));
+        document.getElementById('act-spent-val').textContent = spentAll > 0 ? `−${eur(spentAll)}` : eur(0);
+        document.getElementById('act-inc-val').textContent = `+${eur(monthIncTotal)}`;
 
-        if (state.activitySub === 'expenses') {
-          applyFoodHint('exp-food-hint', 'efh-title', 'efh-sub', 'efh-val', getFoodDailyHint(m, plan));
-          document.getElementById('exp-month-name').textContent = m.name;
-          const bMap = { food: plan.food, free: Math.max(0, free), fixed: fixedSum };
-          state.customCats.forEach((c) => { bMap[c.id] = parseNum(c.budget, 0); });
-
-          const visibleExpBars = expCats.filter((c) => (bMap[c.key] || 0) > 0 || expensesFor(m.id, c.key) > 0 || !c.builtin);
-          document.getElementById('exp-cat-bars').innerHTML = visibleExpBars.length === 0
-            ? `<p class="empty">${esc(tr('expBarsEmpty'))}</p>`
-            : visibleExpBars.map((c) => {
-                const b = bMap[c.key] || 0;
-                const sp = expensesFor(m.id, c.key);
-                if (b > 0) {
-                  const left = round2(b - sp);
-                  const pct = Math.min(100, (sp / b) * 100);
-                  return `<div>
-                    <div class="slider-row" style="margin-bottom:5px">
-                      <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600"><span class="dot" style="background:${c.color}"></span>${esc(c.label)}</span>
-                      <span class="mono ${left < 0 ? 'text-err' : 'muted'}">${eur(sp)} / ${eur(b)} · ${left < 0 ? tr('overBy', { v: eur(Math.abs(left)) }) : tr('leftBy', { v: eur(left) })}</span>
-                    </div>
-                    <div class="bar-track thin"><div class="bar-seg" style="width:${pct.toFixed(1)}%;background:${left < 0 ? 'var(--error)' : c.color}"></div></div>
-                  </div>`;
-                }
-                const monthTotal = Math.max(1, expensesFor(m.id));
-                const pct = sp > 0 ? Math.min(100, (sp / monthTotal) * 100) : 0;
-                return `<div>
-                  <div class="slider-row" style="margin-bottom:5px">
-                    <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600"><span class="dot" style="background:${c.color}"></span>${esc(c.label)}</span>
-                    <span class="mono muted">${eur(sp)} · ${esc(tr('noLimit'))}</span>
-                  </div>
-                  <div class="bar-track thin"><div class="bar-seg" style="width:${pct.toFixed(1)}%;background:${c.color}"></div></div>
-                </div>`;
-              }).join('');
-
-          const catMap = Object.fromEntries(expCats.map((c) => [c.key, c]));
-          catMap.sim = { label: tr('fixedCatName'), color: 'var(--c-sim)' };
-          const filterBar = document.getElementById('exp-filter-bar');
-          let mExpsShown = mExpsAll;
-          if (expFilterCat) {
-            const fCat = catMap[expFilterCat];
-            document.getElementById('exp-filter-lbl').textContent = tr('filterCat', { n: fCat ? fCat.label : tr('otherCatName') });
-            filterBar.classList.remove('hidden');
-            mExpsShown = mExpsAll.filter((e) => (expFilterCat === 'fixed' ? (e.cat === 'fixed' || e.cat === 'sim') : e.cat === expFilterCat));
-          } else {
-            filterBar.classList.add('hidden');
-          }
-
-          document.getElementById('exp-list').innerHTML = mExpsShown.length === 0
-            ? `<p class="empty">${esc(tr('expEmpty', { m: m.name }))}</p>`
-            : mExpsShown.map((e) => {
-                const cat = catMap[e.cat] || { label: e.cat.startsWith('cat-') ? tr('otherCatName') : e.cat, color: 'var(--muted)' };
-                return `<div class="list-row clickable" data-edit-exp="${esc(e.id)}">
-                  <div class="list-main">
-                    <span class="dot" style="background:${cat.color}"></span>
-                    <div style="min-width:0">
-                      <div class="list-title">${esc(e.note || cat.label)}</div>
-                      <div class="list-sub">${esc(cat.label)} · ${esc(formatShortDate(e.isoDate) || e.date)}</div>
-                    </div>
-                  </div>
-                  <div class="list-right">
-                    <strong class="mono">−${eur(e.amount)}</strong>
-                    <button type="button" data-del-exp="${esc(e.id)}" class="del-btn">✕</button>
-                  </div>
-                </div>`;
-              }).join('');
-          document.querySelectorAll('[data-edit-exp]').forEach((row) => row.addEventListener('click', (ev) => { if (!ev.target.closest('[data-del-exp]')) openModal('expense', row.dataset.editExp); }));
-          document.querySelectorAll('[data-del-exp]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); deleteTxWithUndo('expense', b.dataset.delExp); }));
-        } else if (state.activitySub === 'income') {
-          document.getElementById('inc-stat-month').textContent = eur(extraBud);
-          document.getElementById('inc-stat-debt').textContent = eur(extraDebtTotal());
-          document.getElementById('inc-stat-all').textContent = eur(state.incomes.reduce((a, i) => a + parseNum(i.amount, 0), 0));
-
-          const tLbl = { budget: tr('tBudgetShort'), debt: tr('tDebtShort', { l: lDebt }), save: tr('tSaveShort', { l: lSave }) };
-          const incList = state.incomes.slice().sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || '') || b.id.localeCompare(a.id));
-          document.getElementById('inc-list').innerHTML = incList.length === 0
-            ? `<p class="empty">${esc(tr('incEmpty'))}</p>`
-            : incList.map((i) => {
-                const mo = isMonthId(i.monthId) ? makeMonthObj(i.monthId) : null;
-                return `<div class="list-row clickable" data-edit-inc="${esc(i.id)}">
-                  <div class="list-main"><div style="min-width:0">
-                    <div class="list-title">${esc(i.note || tr('incDefaultNote'))}</div>
-                    <div class="list-sub">${esc(tLbl[i.target] || '')} · ${mo ? mo.short : ''} · ${esc(formatShortDate(i.isoDate) || i.date)}</div>
-                  </div></div>
-                  <div class="list-right">
-                    <strong class="mono text-ok">+${eur(i.amount)}</strong>
-                    <button type="button" data-del-inc="${esc(i.id)}" class="del-btn">✕</button>
-                  </div>
-                </div>`;
-              }).join('');
-          document.querySelectorAll('[data-edit-inc]').forEach((row) => row.addEventListener('click', (ev) => { if (!ev.target.closest('[data-del-inc]')) openModal('income', row.dataset.editInc); }));
-          document.querySelectorAll('[data-del-inc]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); deleteTxWithUndo('income', b.dataset.delInc); }));
-
-          const dpList = state.debtPayments.slice().sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || '') || b.id.localeCompare(a.id));
-          document.getElementById('debt-payments-list').innerHTML = dpList.length === 0
-            ? `<p class="empty">${esc(tr('dpEmpty'))}</p>`
-            : dpList.map((p) => `<div class="list-row clickable" data-edit-dp="${esc(p.id)}">
-                <div class="list-main"><div style="min-width:0">
-                  <div class="list-title">${esc(p.note || tr('dpDefaultNote', { l: lDebt }))}</div>
-                  <div class="list-sub">${esc(formatShortDate(p.isoDate) || p.date)}</div>
-                </div></div>
-                <div class="list-right">
-                  <strong class="mono text-ok">${eur(p.amount)}</strong>
-                  <button type="button" data-del-dp="${esc(p.id)}" class="del-btn">✕</button>
-                </div>
-              </div>`).join('');
-          document.querySelectorAll('[data-edit-dp]').forEach((row) => row.addEventListener('click', (ev) => { if (!ev.target.closest('[data-del-dp]')) openModal('debt', row.dataset.editDp); }));
-          document.querySelectorAll('[data-del-dp]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); deleteTxWithUndo('debt', b.dataset.delDp); }));
-        } else if (state.activitySub === 'charts') {
+        const chartSec = document.getElementById('act-chart-section');
+        if (mExpsAll.length === 0) {
+          chartSec.classList.add('hidden');
+        } else {
+          chartSec.classList.remove('hidden');
+          document.querySelectorAll('[data-cmode]').forEach((b) => b.classList.toggle('active', b.dataset.cmode === chartMode));
+          document.getElementById('chart-cats-wrap').classList.toggle('hidden', chartMode !== 'cats');
+          document.getElementById('chart-daily-wrap').classList.toggle('hidden', chartMode !== 'daily');
           renderCharts(m, mExpsAll, expCats);
         }
+
+        // Unified bank-statement feed
+        document.querySelectorAll('[data-txf]').forEach((b) => b.classList.toggle('active', b.dataset.txf === txFilter));
+
+        const catMap = Object.fromEntries(expCats.map((c) => [c.key, c]));
+        catMap.sim = { label: tr('fixedCatName'), color: 'var(--c-sim)' };
+        const tLbl = { budget: tr('tBudgetShort'), debt: tr('tDebtShort', { l: lDebt }), save: tr('tSaveShort', { l: lSave }) };
+
+        const filterBar = document.getElementById('exp-filter-bar');
+        if (expFilterCat) {
+          const fCat = catMap[expFilterCat];
+          document.getElementById('exp-filter-lbl').textContent = tr('filterCat', { n: fCat ? fCat.label : tr('otherCatName') });
+          filterBar.classList.remove('hidden');
+        } else {
+          filterBar.classList.add('hidden');
+        }
+
+        const feed = [];
+        if (txFilter === 'all' || txFilter === 'exp') {
+          mExpsAll.forEach((e) => {
+            if (expFilterCat) {
+              const match = expFilterCat === 'fixed' ? (e.cat === 'fixed' || e.cat === 'sim') : e.cat === expFilterCat;
+              if (!match) return;
+            }
+            const cat = catMap[e.cat] || { label: e.cat.startsWith('cat-') ? tr('otherCatName') : e.cat, color: 'var(--muted)' };
+            feed.push({
+              kind: 'expense',
+              id: e.id,
+              isoDate: e.isoDate || '',
+              date: formatShortDate(e.isoDate) || e.date,
+              title: e.note || cat.label,
+              sub: cat.label,
+              color: cat.color,
+              amountStr: `−${eur(e.amount)}`,
+              amountCls: '',
+            });
+          });
+        }
+        if ((txFilter === 'all' || txFilter === 'inc') && !expFilterCat) {
+          mIncsAll.forEach((i) => {
+            feed.push({
+              kind: 'income',
+              id: i.id,
+              isoDate: i.isoDate || '',
+              date: formatShortDate(i.isoDate) || i.date,
+              title: i.note || tr('incDefaultNote'),
+              sub: tLbl[i.target] || '',
+              color: 'var(--success)',
+              amountStr: `+${eur(i.amount)}`,
+              amountCls: 'text-ok',
+            });
+          });
+        }
+        if (txFilter === 'all' && !expFilterCat) {
+          mDpsAll.forEach((p) => {
+            feed.push({
+              kind: 'debt',
+              id: p.id,
+              isoDate: p.isoDate || '',
+              date: formatShortDate(p.isoDate) || p.date,
+              title: p.note || tr('dpDefaultNote', { l: lDebt }),
+              sub: lDebt,
+              color: 'var(--c-debt)',
+              amountStr: eur(p.amount),
+              amountCls: 'text-ok',
+            });
+          });
+        }
+
+        feed.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || '') || b.id.localeCompare(a.id));
+
+        const listEl = document.getElementById('tx-list');
+        listEl.innerHTML = feed.length === 0
+          ? `<p class="empty">${esc(tr('txEmpty', { m: m.name }))}</p>`
+          : feed.map((item) => `<div class="list-row clickable" data-tx-kind="${item.kind}" data-tx-id="${esc(item.id)}">
+              <div class="list-main">
+                <span class="dot" style="background:${item.color}"></span>
+                <div style="min-width:0">
+                  <div class="list-title">${esc(item.title)}</div>
+                  <div class="list-sub">${esc(item.sub)} · ${esc(item.date)}</div>
+                </div>
+              </div>
+              <div class="list-right">
+                <strong class="mono ${item.amountCls}">${item.amountStr}</strong>
+                <button type="button" data-tx-del-kind="${item.kind}" data-tx-del-id="${esc(item.id)}" class="del-btn">✕</button>
+              </div>
+            </div>`).join('');
+
+        listEl.querySelectorAll('[data-tx-id]').forEach((row) => {
+          row.addEventListener('click', (ev) => {
+            if (ev.target.closest('[data-tx-del-id]')) return;
+            openModal(row.dataset.txKind, row.dataset.txId);
+          });
+        });
+        listEl.querySelectorAll('[data-tx-del-id]').forEach((b) => {
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            deleteTxWithUndo(b.dataset.txDelKind, b.dataset.txDelId);
+          });
+        });
       }
 
       // SETTINGS VIEW
@@ -4101,11 +4094,8 @@
     function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); modalKind = null; editingTxId = null; }
 
     document.getElementById('open-inc-btn').addEventListener('click', () => openModal('income'));
-    document.getElementById('inc-add-inline').addEventListener('click', () => openModal('income'));
     document.getElementById('open-exp-btn').addEventListener('click', () => openModal('expense'));
-    document.getElementById('exp-add-inline').addEventListener('click', () => openModal('expense'));
     document.getElementById('pay-debt-btn').addEventListener('click', () => openModal('debt'));
-    document.getElementById('debt-pay-inline').addEventListener('click', () => openModal('debt'));
     document.getElementById('modal-close').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
     document.getElementById('m-delete-btn').addEventListener('click', () => {
@@ -4171,10 +4161,13 @@
       render();
     });
 
-    document.querySelectorAll('[data-sub]').forEach((b) => {
+    document.querySelectorAll('[data-cmode]').forEach((b) => {
+      b.addEventListener('click', () => { chartMode = b.dataset.cmode; render(); });
+    });
+    document.querySelectorAll('[data-txf]').forEach((b) => {
       b.addEventListener('click', () => {
-        state.activitySub = b.dataset.sub;
-        saveState();
+        txFilter = b.dataset.txf;
+        if (txFilter !== 'exp') expFilterCat = null;
         render();
       });
     });
