@@ -1,4 +1,4 @@
-const CACHE = 'finance-app-v1';
+const CACHE = 'finance-app-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const req = event.request;
   const url = req.url;
+  if (!url.startsWith(self.location.origin)) return;
   if (req.mode === 'navigate' || url.endsWith('/') || url.includes('index.html')) {
     event.respondWith(
       fetch(req)

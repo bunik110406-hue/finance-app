@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>Мои финансы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #f2f5f9;
@@ -844,7 +845,7 @@
   <div class="app">
     <!-- Top Credit Bar -->
     <div class="ceo-bar">
-      <a class="ceo-badge" href="https://t.me/nekit_mk" target="_blank" rel="noopener noreferrer">
+      <a id="ceo-link" class="ceo-badge" href="https://t.me/nekit_mk" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-.9-.6-1.6-1.4-1.3L2.7 10.2c-.9.3-.8 1.6.1 1.9l4.5 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.7 3.5c.7.5 1.7.1 1.9-.7l2.2-15zM9.2 13.7l8.6-5.5c.2-.1.4.2.2.3l-7 6.5-.3 3.1-1.5-4.4z"/></svg>
         <span>ceo - telegram : <strong>@nekit_mk</strong></span>
       </a>
@@ -870,7 +871,7 @@
         <div class="card-head" style="align-items:center">
           <div>
             <h2 class="card-title">Быстрая настройка под себя</h2>
-            <p class="card-sub">Все данные хранятся только на твоём телефоне</p>
+            <p id="setup-sub" class="card-sub">Все данные хранятся только на твоём телефоне</p>
           </div>
           <button id="setup-skip-btn" type="button" class="btn-chip">Позже</button>
         </div>
@@ -1216,6 +1217,7 @@
 
       <section class="card">
         <h2 class="card-title">Резервная копия и данные</h2>
+        <p id="tg-cloud-status" class="card-sub text-ok hidden" style="margin:0">☁️ Облако Telegram подключено — данные синхронизируются автоматически</p>
         <div class="form-grid">
           <button id="export-json-btn" type="button" class="btn-secondary">⬇ Экспорт JSON</button>
           <button id="import-json-btn" type="button" class="btn-secondary">⬆ Импорт JSON</button>
@@ -1579,6 +1581,7 @@
         incomes: fixTx(p.incomes, 'inc'),
         expenses: fixTx(p.expenses, 'exp'),
         debtPayments: fixTx(p.debtPayments, 'dp'),
+        _updatedAt: Number.isFinite(p._updatedAt) ? p._updatedAt : 0,
       };
     }
 
@@ -1605,13 +1608,106 @@
     let activeUndoFn = null;
     let prevNav = state.nav;
 
+    const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData)
+      ? window.Telegram.WebApp
+      : null;
+    const tgCloud = tg && tg.CloudStorage ? tg.CloudStorage : null;
+    let tgCloudSyncTimer = null;
+    let tgLastChunkCount = 0;
+
+    function tgHaptic(kind = 'light') {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (kind === 'success' || kind === 'warning' || kind === 'error') {
+          tg.HapticFeedback.notificationOccurred(kind);
+        } else {
+          tg.HapticFeedback.impactOccurred(kind);
+        }
+      } catch {}
+    }
+
+    function chunkString(str, size = 1400) {
+      const chunks = [];
+      for (let i = 0; i < str.length; i += size) chunks.push(str.slice(i, i + size));
+      return chunks.length ? chunks : [''];
+    }
+
+    function syncToTelegramCloud() {
+      if (!tgCloud) return;
+      clearTimeout(tgCloudSyncTimer);
+      tgCloudSyncTimer = setTimeout(() => {
+        try {
+          const json = JSON.stringify(state);
+          const chunks = chunkString(json, 1400);
+          chunks.forEach((part, idx) => {
+            try { tgCloud.setItem(`fa_c_${idx}`, part); } catch {}
+          });
+          if (tgLastChunkCount > chunks.length) {
+            const stale = [];
+            for (let i = chunks.length; i < tgLastChunkCount; i++) stale.push(`fa_c_${i}`);
+            if (stale.length && tgCloud.removeItems) {
+              try { tgCloud.removeItems(stale); } catch {}
+            }
+          }
+          tgLastChunkCount = chunks.length;
+          tgCloud.setItem('fa_meta', JSON.stringify({ n: chunks.length, t: state._updatedAt || Date.now() }));
+        } catch {}
+      }, 650);
+    }
+
+    function hydrateFromTelegramCloud() {
+      if (!tgCloud) return;
+      try {
+        tgCloud.getItem('fa_meta', (err, rawMeta) => {
+          if (err || !rawMeta) return;
+          let meta;
+          try { meta = JSON.parse(rawMeta); } catch { return; }
+          const n = Number(meta && meta.n) || 0;
+          const cloudTime = Number(meta && meta.t) || 0;
+          if (n <= 0 || n > 200) return;
+          tgLastChunkCount = n;
+          const localTime = Number(state._updatedAt) || 0;
+          const localIsBlank = state.settings.salary === 0 && state.fixedItems.length === 0 && state.expenses.length === 0 && state.incomes.length === 0;
+          if (!localIsBlank && cloudTime <= localTime) return;
+          const keys = Array.from({ length: n }, (_, i) => `fa_c_${i}`);
+          tgCloud.getItems(keys, (err2, vals) => {
+            if (err2 || !vals) return;
+            const joined = keys.map((k) => vals[k] || '').join('');
+            if (!joined) return;
+            try {
+              const parsed = JSON.parse(joined);
+              state = sanitizeState(parsed);
+              state._updatedAt = Math.max(cloudTime, state._updatedAt || 0);
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+              render();
+            } catch {}
+          });
+        });
+      } catch {}
+    }
+
     function saveState() {
+      state._updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      syncToTelegramCloud();
     }
 
     function applyTheme() {
-      if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.setAttribute('data-theme', state.theme);
+      let effective = state.theme;
+      if (effective === 'auto' && tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) {
+        effective = tg.colorScheme;
+      }
+      if (effective === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', effective);
+
+      if (tg) {
+        const isDark = effective === 'dark' || (effective === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        const bgHex = isDark ? '#0b0f14' : '#f2f5f9';
+        try {
+          if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
+          if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
+        } catch {}
+      }
     }
 
     function esc(s) {
@@ -1827,6 +1923,7 @@
     }
 
     function showToast(msg, undoFn = null) {
+      tgHaptic(undoFn ? 'warning' : 'light');
       const el = document.getElementById('toast');
       const msgEl = document.getElementById('toast-msg');
       const undoBtn = document.getElementById('toast-undo-btn');
@@ -3040,14 +3137,22 @@
     });
 
     /* JSON Export / Import Backup */
-    document.getElementById('export-json-btn').addEventListener('click', () => {
+    document.getElementById('export-json-btn').addEventListener('click', async () => {
       const payload = {
         app: 'finance-app',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: state,
       };
       const json = JSON.stringify(payload, null, 2);
+      if (tg) {
+        try {
+          await navigator.clipboard.writeText(json);
+          tgHaptic('success');
+          showToast('JSON скопирован (сохрани в Избранное)');
+          return;
+        } catch {}
+      }
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3057,6 +3162,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      tgHaptic('success');
       showToast('Резервная копия сохранена');
     });
 
@@ -3138,6 +3244,27 @@
     document.getElementById('confirm-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'confirm-backdrop') document.getElementById('confirm-backdrop').classList.add('hidden');
     });
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.onEvent) tg.onEvent('themeChanged', applyTheme);
+      } catch {}
+      const setupSub = document.getElementById('setup-sub');
+      if (setupSub) setupSub.textContent = 'Данные синхронизируются с твоим облаком Telegram';
+      const cloudStatus = document.getElementById('tg-cloud-status');
+      if (cloudStatus && tgCloud) cloudStatus.classList.remove('hidden');
+      const ceoLink = document.getElementById('ceo-link');
+      if (ceoLink && tg.openTelegramLink) {
+        ceoLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          tgHaptic('light');
+          tg.openTelegramLink('https://t.me/nekit_mk');
+        });
+      }
+      hydrateFromTelegramCloud();
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
