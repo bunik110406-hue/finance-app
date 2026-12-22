@@ -70,7 +70,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     res.status(200).json({ fallback: true, reason: 'no_api_key' });
     return;
@@ -106,28 +106,46 @@ module.exports = async (req, res) => {
       }],
     });
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const upstream = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents,
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    let data = null;
+    let usedModel = '';
+    let lastStatus = 0;
+    let lastCode = '';
 
-    if (!upstream.ok) {
-      const errText = await upstream.text().catch(() => '');
-      console.error('Gemini API error:', upstream.status, errText.slice(0, 300));
-      res.status(200).json({ fallback: true, reason: 'upstream_error' });
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const upstream = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+
+      if (upstream.ok) {
+        data = await upstream.json();
+        usedModel = model;
+        break;
+      }
+
+      lastStatus = upstream.status;
+      const errJson = await upstream.json().catch(() => null);
+      lastCode = String(errJson?.error?.status || errJson?.error?.message || '').slice(0, 120);
+      console.error('Gemini API error:', model, upstream.status, lastCode);
+      // Invalid API key won't succeed on other models
+      if (upstream.status === 400 && /API_KEY/i.test(lastCode)) break;
+    }
+
+    if (!data) {
+      res.status(200).json({ fallback: true, reason: 'upstream_error', status: lastStatus, detail: lastCode });
       return;
     }
 
-    const data = await upstream.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     let parsed;
     try {
@@ -146,6 +164,7 @@ module.exports = async (req, res) => {
       reply: String(parsed.reply || ''),
       actions: Array.isArray(parsed.actions) ? parsed.actions : [],
       provider: 'gemini',
+      model: usedModel,
     });
   } catch (err) {
     console.error('AI handler error:', err);
